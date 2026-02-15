@@ -30,6 +30,7 @@ from email_auth import email_auth_router
 from bonus_system import bonus_router
 from crash_game import crash_router, start_crash_game
 from x100_game import x100_router, start_x100_game
+from admin_panel import admin_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
