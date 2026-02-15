@@ -211,6 +211,25 @@ api_router = APIRouter(prefix="/api")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# ================== STARTUP/SHUTDOWN ==================
+
+@app.on_event("startup")
+async def startup_event():
+    """Инициализация при запуске"""
+    logger.info("🚀 Starting EASY MONEY Gaming Platform...")
+    try:
+        await mysql_service.connect()
+        logger.info("✅ MySQL connected")
+    except Exception as e:
+        logger.error(f"❌ MySQL connection failed: {e}")
+        logger.info("⚠️ Running without MySQL (MongoDB only)")
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Закрытие соединений"""
+    logger.info("👋 Shutting down...")
+    await mysql_service.close()
+
 # ================== HELPERS ==================
 
 def round_money(value: float) -> float:
