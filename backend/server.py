@@ -5659,6 +5659,9 @@ async def admin_add_bonus(request: Request, _=Depends(verify_admin_token)):
 # Подключаем email auth router
 api_router.include_router(email_auth_router)
 
+# Подключаем bonus system router
+api_router.include_router(bonus_router)
+
 app.include_router(api_router)
 
 app.add_middleware(
