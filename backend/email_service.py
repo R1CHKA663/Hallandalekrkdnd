@@ -132,7 +132,8 @@ class EmailService:
         # Проверка кода
         stored['attempts'] += 1
         if stored['code'] == code:
-            del verification_codes[email]
+            # НЕ удаляем сразу - registration_data нужна для завершения регистрации
+            stored['verified'] = True
             return True
         
         return False
