@@ -5694,6 +5694,12 @@ api_router.include_router(x100_router)
 # Подключаем Admin Panel router
 api_router.include_router(admin_router)
 
+# Подключаем Risk Manager router
+api_router.include_router(risk_router)
+
+# Подключаем Wager Service router
+api_router.include_router(wager_router)
+
 app.include_router(api_router)
 
 app.add_middleware(
