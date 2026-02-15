@@ -147,18 +147,25 @@ async def get_wheel_status(request: Request):
 @bonus_router.post("/wheel/spin")
 async def spin_wheel(request: Request):
     """Раскрутка колеса фортуны"""
-    from server import get_current_user, db, security
-    from fastapi.security import HTTPAuthorizationCredentials
+    from server import db
+    import jwt
+    import os
     
-    # Получаем токен из заголовка
     auth_header = request.headers.get("Authorization")
     if not auth_header or not auth_header.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Требуется авторизация")
     
     token = auth_header.split(" ")[1]
-    credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+    SECRET_KEY = os.environ.get('SECRET_KEY')
     
-    user = await get_current_user(credentials)
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+        user_id = payload.get("sub")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="Пользователь не найден")
+    except:
+        raise HTTPException(status_code=401, detail="Неверный токен")
     
     if user.get("is_ban"):
         raise HTTPException(status_code=403, detail="Ваш аккаунт заблокирован")
