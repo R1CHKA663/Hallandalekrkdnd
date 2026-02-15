@@ -4,6 +4,11 @@ import axios from "axios";
 import { Toaster, toast } from "sonner";
 import "@/App.css";
 
+// Real-time game components
+import CrashGameRealtime from "./components/games/CrashGameRealtime";
+import X100GameRealtime from "./components/games/X100GameRealtime";
+import "./components/games/games-realtime.css";
+
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
