@@ -1222,6 +1222,8 @@ async def mines_current(user: dict = Depends(get_current_user)):
 
 @api_router.post("/games/dice/play")
 async def dice_play(request: Request, user: dict = Depends(get_current_user), _=rate_limit("games")):
+    from game_helpers import place_bet_dual_balance, settle_win_dual_balance, get_user_balance_dual
+    
     data = await request.json()
     if user.get("is_ban"):
         raise HTTPException(status_code=403, detail="Ваш аккаунт заблокирован")
@@ -1230,12 +1232,20 @@ async def dice_play(request: Request, user: dict = Depends(get_current_user), _=
     if not check_anti_cheat(user["id"], "dice", "play"):
         raise HTTPException(status_code=429, detail="Слишком быстрые действия. Подождите немного.")
     
-    bet = min(float(data.get("bet", 10)), user["balance"], MAX_BET)
+    # Получаем баланс из MySQL
+    real_bal, bonus_bal, total_bal = await get_user_balance_dual(user["id"])
+    
+    bet = min(float(data.get("bet", 10)), total_bal, MAX_BET)
     chance = float(data.get("chance", 50))
     game_type = data.get("type", data.get("direction", "under"))  # 'under' or 'over'
     
-    if bet < 1:
+    if bet < 1 or total_bal < bet:
         raise HTTPException(status_code=400, detail="Недостаточно средств")
+    
+    # Размещаем ставку через dual balance систему
+    bet_result = await place_bet_dual_balance(user["id"], bet, "dice", db)
+    if not bet_result:
+        raise HTTPException(status_code=400, detail="Ошибка размещения ставки")
     
     settings = await get_settings()
     rtp = settings.get("dice_rtp", 97)
@@ -1268,25 +1278,15 @@ async def dice_play(request: Request, user: dict = Depends(get_current_user), _=
     
     if is_win:
         win = potential_win
-        balance_change = win - bet
+        # Начисляем выигрыш через dual balance
+        await settle_win_dual_balance(user["id"], bet_result, win, "dice")
         await update_bank("dice", "win", win - bet, user)
     else:
         win = 0
-        balance_change = -bet
         await update_bank("dice", "lose", bet, user)
-        await calculate_raceback(user["id"], bet)
-    
-    # Update balance
-    await db.users.update_one({"id": user["id"]}, {"$inc": {"balance": balance_change}})
-    # Decrease wager properly (not below 0)
-    await decrease_wager(user["id"], bet)
     
     # Track RTP statistics for Dice
     await track_rtp_stat("dice", bet, win if win > 0 else 0)
-    
-    # Check if wager should be auto-reset (after loss)
-    if not is_win:
-        await check_and_disable_cashback(user["id"])
     
     # Save game to history
     await db.dice_games.insert_one({
@@ -1299,15 +1299,20 @@ async def dice_play(request: Request, user: dict = Depends(get_current_user), _=
         "win": win,
         "multiplier": multiplier if is_win else 0,
         "status": "win" if is_win else "lose",
+        "bet_source": bet_result,
         "created_at": datetime.now(timezone.utc).isoformat()
     })
     
-    user_data = await db.users.find_one({"id": user["id"]}, {"_id": 0})
+    # Получаем обновленный баланс
+    real_bal, bonus_bal, total_bal = await get_user_balance_dual(user["id"])
+    
     return {
         "success": True, 
         "roll": roll,
         "win": win, 
-        "balance": user_data["balance"], 
+        "balance": round_money(total_bal),
+        "real_balance": round_money(real_bal),
+        "bonus_balance": round_money(bonus_bal),
         "multiplier": multiplier,
         "type": game_type,
         "chance": chance
