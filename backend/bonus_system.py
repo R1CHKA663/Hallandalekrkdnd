@@ -98,12 +98,25 @@ class PromoCodeCreate(BaseModel):
 @bonus_router.get("/wheel/status")
 async def get_wheel_status(request: Request):
     """Проверка статуса колеса для пользователя"""
-    from server import get_current_user, db
+    from server import db
+    import jwt
+    import os
+    
+    auth_header = request.headers.get("Authorization")
+    if not auth_header or not auth_header.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется авторизация")
+    
+    token = auth_header.split(" ")[1]
+    SECRET_KEY = os.environ.get('SECRET_KEY')
     
     try:
-        user = await get_current_user(request.state.credentials if hasattr(request.state, 'credentials') else None)
+        payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+        user_id = payload.get("sub")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="Пользователь не найден")
     except:
-        raise HTTPException(status_code=401, detail="Требуется авторизация")
+        raise HTTPException(status_code=401, detail="Неверный токен")
     
     # Проверяем последнюю раскрутку
     last_spin = await db.wheel_spins.find_one(
