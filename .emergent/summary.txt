@@ -1,0 +1,156 @@
+<analysis>**original_problem_statement:**
+The user initially uploaded a zip file of a full-stack casino application and requested to get it running. After the application was successfully deployed, the user provided a comprehensive set of documents (a  file and four  presentations) detailing a massive overhaul of the project.
+
+The new product requirements (PRD) involve:
+1.  **Architecture Migration:** Transition from the current monolith to a microservice architecture (Auth, Game Engine, Finance, Bonus/Wager, Admin API).
+2.  **Database Migration:** Move all financial and game-related data (balances, transactions, bets, RTP) from MongoDB to MySQL, while keeping MongoDB for user profiles, chat, sessions, and logs.
+3.  **Real-time Games:** Implement real-time, WebSocket-based gameplay for Crash and X100 games, ensuring all players are in the same game round.
+4.  **Dual Balance System:** Introduce separate  and  for users.
+5.  **Wager System:** Implement a wagering system for bonus funds (e.g., X30 turnover requirement).
+6.  **RTP & Risk Management:** Create an admin-configurable RTP (Return to Player) system and an anti-fraud/risk management engine.
+7.  **Full Admin Panel:** Develop a comprehensive admin panel for system management.
+8.  **Email Authentication:** Add a standard email and password registration/login system with email verification.
+
+The user has instructed the agent to proceed with the implementation step-by-step without asking for clarification or confirmation.
+
+**User's preferred language**: Russian
+
+**what currently exists?**
+The initial full-stack application (React frontend, FastAPI backend with MongoDB) has been successfully launched. The agent has begun the major overhaul by:
+1.  Installing and configuring a local MySQL server.
+2.  Defining a new database schema for financial data in  and creating a  to interact with it.
+3.  Implementing a full email-based authentication system (, , ) using  for verification codes. The logic is encapsulated in .
+4.  Partially integrating the new **Dual Balance** system into the backend, with a new endpoint () to fetch both real and bonus balances.
+
+**Last working item**:
+*   **Last item agent was working:** The agent was in the process of updating the game logic to use the new Dual Balance system and MySQL database. It had just finished modifying the  game's  and  functions and was about to move on to the other games (, , etc.) as per the user's Продолжай (Continue) instruction.
+*   **Status:** IN PROGRESS
+*   **Agent Testing Done:** Y (for the email auth and initial balance endpoints via )
+*   **Which testing method agent to use?** backend testing agent or manual testing by curl. The agent should test each game's endpoints (, , etc.) after updating them to ensure bets and winnings are correctly handled by the new dual balance system in MySQL.
+*   **User Testing Done:** N
+
+**All Pending/In progress Issue list**:
+There are no outstanding bugs. The primary focus is on completing the large-scale feature implementation tasks.
+
+**In progress Task List**:
+*   **Task 1: Complete Game Logic Migration to MySQL & Dual Balance (P0)**
+    *   **Where to resume:** The  game logic in  has been updated. The agent must now proceed to update the remaining games. The next files to modify are likely in the  directory, for games like , , , etc.
+    *   **What will be achieved:** All existing games will operate using the new MySQL-based dual balance system, making the financial backend consistent. This is a critical prerequisite for all other financial features.
+    *   **Status:** IN PROGRESS
+    *   **Should Test frontend/backend/both after fix?** Backend.
+    *   **Blocked on something:** None.
+
+**Upcoming and Future Tasks**
+*   **Upcoming Tasks:**
+    *   **P1: Real-time Online Mode for Crash and X100:**
+        *   Integrate WebSockets into the Python backend.
+        *   Refactor the  and  game logic to be real-time and shared across all players.
+        *   Implement a Provably Fair algorithm for these games.
+    *   **P2: Implement Full Wager Engine:**
+        *   Develop the logic in  or a new service to track wager progress against .
+        *   Modify game win/loss logic to contribute to the wager turnover.
+        *   Add logic to convert bonus balance to real balance upon wager completion.
+*   **Future Tasks:**
+    *   **P3: Build Comprehensive Admin Panel:**
+        *   Create a new frontend interface for the admin panel.
+        *   Develop backend APIs () for user management, balance adjustments, game configuration, and viewing financial reports.
+    *   **P4: Implement RTP & Risk Management:**
+        *   Develop the backend engine to dynamically control game RTP based on settings from the admin panel.
+        *   Add fraud detection and bank protection mechanisms.
+    *   **P5: Migrate to Microservices:**
+        *   Decompose the monolith into separate services as per the PRD (Auth, Game Engine, Finance, etc.). This is a major architectural change.
+
+**Completed work in this session**
+*   Successfully deployed the initial user-provided application.
+*   Installed and configured MySQL server.
+*   Created MySQL database schema () for users, balances, transactions.
+*   Created a MySQL database service ().
+*   Implemented a complete Email Registration and Login system with email verification ().
+*   Partially implemented the Dual Balance system (real/bonus) and integrated it into user balance endpoints.
+*   Updated the  game logic to use the new Dual Balance system.
+
+**Earlier issues found/mentioned but not fixed**
+*   None.
+
+**Known issue recurrence from previous fork**
+*   None. This is the first handover.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+*   **Frontend:** React
+*   **Backend:** FastAPI (Python)
+*   **Databases:**
+    *   **MongoDB:** Original primary database, now intended for non-financial data (profiles, logs).
+    *   **MySQL:** Newly added for all financial and game-related data (users, balances, transactions, bets).
+*   **Architecture:** Monolith, with a long-term goal of migrating to Microservices.
+
+**key DB schema**
+*   **users:** uid=0(root) gid=0(root) groups=0(root), , , , , 
+*   **balances:** uid=0(root) gid=0(root) groups=0(root), , , 
+*   **transactions:** uid=0(root) gid=0(root) groups=0(root), , ,  (, , , ),  (, ), 
+*   **games, bets, wager_requirements, rtp_settings:** Defined in .
+
+**changes in tech stack**
+*   Addition of **MySQL** to the stack for handling financial data, creating a hybrid database environment alongside MongoDB.
+*   Addition of **fastapi-mail** for email sending capabilities.
+
+**All files of reference**
+*   : New file defining the schema for the MySQL database.
+*   : New service file to encapsulate all MySQL database logic.
+*   : New file containing all logic for email registration and authentication.
+*   : Modified to initialize the MySQL connection and include the new email authentication router.
+*   : Modified to add  and .
+*   : Modified to use the new MySQL-based dual balance system.
+*   : Modified to set the correct .
+
+**Areas that need refactoring**:
+*   The integration of MySQL is currently initialized directly within . As the application grows towards a microservice architecture, this logic should be abstracted into a dedicated Finance service/module.
+*   All game logic files in  need to be refactored to remove direct MongoDB calls for financial operations and instead use the .
+
+**key api endpoints**
+*    (POST): Creates a new user.
+*    (POST): Verifies a user's email with a code.
+*    (POST): Logs a user in and returns a token.
+*    (GET): Fetches the user's  and .
+*    (POST): Places a bet in the Mines game (now uses dual balance).
+*    (POST): Cashes out from the Mines game (now uses dual balance).
+
+**Critical Info for New Agent**
+*   The user has provided an extensive and detailed roadmap for a complete architectural overhaul. **The user expects you to proceed with implementation sequentially and without asking for clarification.** Your primary source of truth is the set of  and  files provided.
+*   The project is in a transitional state. The backend is now a hybrid using both MongoDB and MySQL. You must ensure all new financial and game-related logic uses **MySQL** via the .
+*   Your immediate task is to continue the work on migrating all games in  to the new Dual Balance system, following the pattern established in .
+
+**documents and test reports created in this job**
+*   None.
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  ** (Continue):** User's command to continue with the next task in the plan. (Status: Addressed, agent is continuing)
+2.  ** (Okay, next...):** User requested the implementation of email registration/login. (Status: COMPLETED)
+3.  ** (Look, do everything step-by-step...):** User insisted on a step-by-step approach, including MySQL setup. (Status: Addressed, agent is following this instruction)
+4.  ** (First of all, you didn't study all 5...):** User complained about the agent not reading all requirement files and demanded it to start over by reading everything and proceeding without questions. (Status: Addressed, agent re-analyzed and is proceeding as requested)
+5.  ** (Look, I will send you the files now...):** User provided the main requirement documents. (Status: Addressed, files were analyzed)
+6.  ** (Launch everything for now...):** User clarified to launch the base project first before implementing new features like payments/registration. (Status: COMPLETED)
+7.  ** (Run my project...):** Initial request to get the project running. (Status: COMPLETED)
+
+**Project Health Check:**
+*   **Broken:** Gameplay is likely broken as it's in a hybrid state of database migration. Bets and payouts will not function correctly until all games are migrated to the MySQL dual balance system.
+*   **Mocked:** None.
+
+**3rd Party Integrations**
+*   **MongoDB:** The original database for the application.
+*   **MySQL:** Newly added database for financial and game data.
+*   **fastapi-mail:** Used for sending email verification codes. Its configuration might be using a default/mock SMTP server and may require user-provided credentials for production use.
+
+**Testing status**
+*   **Testing agent used after significant changes:** NO
+*   **Troubleshoot agent used after agent stuck in loop:** NO
+*   **Test files created:** []
+*   **Known regressions:** None.
+
+**Credentials to test flow:**
+New users can be created via the  endpoint. The verification code is currently printed to the backend logs for easy testing. For example:  with password .
+
+**What agent forgot to execute**
+*   The agent created a  but never confirmed its successful execution. This means existing users and their balances from the original MongoDB database might not have been migrated to the new MySQL database. This should be verified before proceeding further to avoid data inconsistencies for any pre-existing users.</analysis>
