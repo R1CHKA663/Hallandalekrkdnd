@@ -998,6 +998,23 @@ async def demo_auth(request: Request, _=rate_limit("auth")):
         }
         await db.users.insert_one(user)
         user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        
+        # Создаем финансовый профиль в MySQL
+        try:
+            await mysql_service.create_user_finance(user_id)
+            # Добавляем начальный баланс
+            async with mysql_service.pool.acquire() as conn:
+                async with conn.cursor() as cursor:
+                    await cursor.execute("""
+                        UPDATE users_finance 
+                        SET real_balance = 1000.0
+                        WHERE id = %s
+                    """, (user_id,))
+                    await conn.commit()
+            logger.info(f"✅ MySQL finance profile created for user {user_id}")
+        except Exception as e:
+            logger.error(f"❌ Failed to create MySQL profile: {e}")
+            # Не критично, можно продолжить с MongoDB
     
     return {"success": True, "token": create_token(user["id"]), "user": user}
 
