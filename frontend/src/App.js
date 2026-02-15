@@ -4543,8 +4543,8 @@ function App() {
                     <Route path="/dice" element={<DiceGame />} />
                     <Route path="/bubbles" element={<BubblesGame />} />
                     <Route path="/tower" element={<TowerGame />} />
-                    <Route path="/crash" element={<CrashGame />} />
-                    <Route path="/x100" element={<X100Game />} />
+                    <Route path="/crash" element={<CrashGameRealtime />} />
+                    <Route path="/x100" element={<X100GameRealtime />} />
                     <Route path="/policy" element={<PolicyPage />} />
                     <Route path="/terms" element={<TermsPage />} />
                     <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
