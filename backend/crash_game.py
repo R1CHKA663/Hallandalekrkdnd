@@ -338,7 +338,8 @@ async def crash_game_loop(db):
             
             # Сохраняем в MongoDB
             try:
-                await db.crash_rounds.insert_one(round_result)
+                round_to_save = {k: v for k, v in round_result.items() if k != '_id'}
+                await db.crash_rounds.insert_one(round_to_save)
             except Exception as e:
                 logger.error(f"Failed to save crash round: {e}")
             
