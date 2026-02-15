@@ -5689,6 +5689,9 @@ api_router.include_router(crash_router)
 # Подключаем X100 game router
 api_router.include_router(x100_router)
 
+# Подключаем Admin Panel router
+api_router.include_router(admin_router)
+
 app.include_router(api_router)
 
 app.add_middleware(
