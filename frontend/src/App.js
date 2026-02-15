@@ -4058,6 +4058,39 @@ const AdminDashboard = () => {
     navigate('/apminpannelonlyadmins');
   };
 
+  // Create contest
+  const createContest = async () => {
+    try {
+      await adminApi.post('/admin/contest', newContest);
+      toast.success('Конкурс создан');
+      setNewContest({ title: '', description: '', prize: 10000, end_date: '', type: 'deposit' });
+      fetchData();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || 'Ошибка создания конкурса');
+    }
+  };
+
+  // Delete contest
+  const deleteContest = async (contestId) => {
+    try {
+      await adminApi.delete(`/admin/contest/${contestId}`);
+      toast.success('Конкурс удалён');
+      fetchData();
+    } catch (e) {
+      toast.error('Ошибка удаления');
+    }
+  };
+
+  // Update anti-minus settings
+  const updateAntiMinus = async () => {
+    try {
+      await adminApi.put('/admin/antiminus', antiMinusSettings);
+      toast.success('Настройки Анти-минус сохранены');
+    } catch (e) {
+      toast.error('Ошибка сохранения');
+    }
+  };
+
   const promoTypes = ['Баланс', 'Бонус к депозиту %', 'Фриспины', 'Без вейджера', 'Кешбэк'];
 
   return (
