@@ -154,7 +154,7 @@ class WagerService:
     
     async def get_user_wager_status(self, user_id: str) -> Dict:
         """Получить статус отыгрыша пользователя"""
-        if not self.db:
+        if self.db is None:
             return {"has_active_wager": False}
         
         active_wager = await self.db.wagers.find_one({
