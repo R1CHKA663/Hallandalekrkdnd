@@ -102,7 +102,7 @@ class WagerService:
                 "max_withdraw": float     # Максимальный вывод
             }
         """
-        if not self.db:
+        if self.db is None:
             return {"wager_progress": 0, "wager_left": 0, "wager_completed": False}
         
         # Получаем активные вейджеры пользователя
@@ -194,7 +194,7 @@ class WagerService:
     
     async def expire_wager(self, wager_id: str):
         """Пометить вейджер как истёкший"""
-        if not self.db:
+        if self.db is None:
             return
         
         await self.db.wagers.update_one(
@@ -208,7 +208,7 @@ class WagerService:
     
     async def cancel_wager(self, wager_id: str, reason: str = "Admin cancelled"):
         """Отменить вейджер"""
-        if not self.db:
+        if self.db is None:
             return
         
         await self.db.wagers.update_one(
@@ -229,7 +229,7 @@ class WagerService:
         Returns:
             (allowed, reason, max_amount)
         """
-        if not self.db:
+        if self.db is None:
             return True, "OK", amount
         
         wager_status = await self.get_user_wager_status(user_id)
@@ -269,7 +269,7 @@ class WagerService:
         Конвертация бонусного баланса в реальный после отыгрыша
         С учётом max_withdraw
         """
-        if not self.db:
+        if self.db is None:
             return {"success": False, "error": "DB not available"}
         
         wager_status = await self.get_user_wager_status(user_id)
