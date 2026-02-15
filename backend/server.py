@@ -26,6 +26,7 @@ import asyncio
 import time
 import aiomysql
 from mysql_service import mysql_service
+from email_auth import email_auth_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
