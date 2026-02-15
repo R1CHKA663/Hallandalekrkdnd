@@ -4373,6 +4373,227 @@ const AdminDashboard = () => {
           </div>
         )}
 
+        {tab === 'contests' && (
+          <div className="admin-contests" data-testid="admin-contests">
+            <h2><i className="fa-solid fa-trophy"></i> Конкурсы</h2>
+            <div className="contest-form">
+              <h3>Создать новый конкурс</h3>
+              <div className="contest-row">
+                <input 
+                  type="text" 
+                  value={newContest.title} 
+                  onChange={e => setNewContest({...newContest, title: e.target.value})} 
+                  placeholder="Название конкурса" 
+                />
+                <select 
+                  value={newContest.type} 
+                  onChange={e => setNewContest({...newContest, type: e.target.value})}
+                >
+                  <option value="deposit">Топ по депозитам</option>
+                  <option value="referral">Топ по рефералам</option>
+                  <option value="wagered">Топ по отыгрышу</option>
+                  <option value="wins">Топ по выигрышам</option>
+                </select>
+              </div>
+              <div className="contest-row">
+                <textarea 
+                  value={newContest.description} 
+                  onChange={e => setNewContest({...newContest, description: e.target.value})} 
+                  placeholder="Описание конкурса..."
+                  rows={3}
+                />
+              </div>
+              <div className="contest-row">
+                <input 
+                  type="number" 
+                  value={newContest.prize} 
+                  onChange={e => setNewContest({...newContest, prize: +e.target.value})} 
+                  placeholder="Призовой фонд ₽" 
+                />
+                <input 
+                  type="datetime-local" 
+                  value={newContest.end_date} 
+                  onChange={e => setNewContest({...newContest, end_date: e.target.value})} 
+                />
+              </div>
+              <button className="btn-create-contest" onClick={createContest}>
+                <i className="fa-solid fa-plus"></i> Создать конкурс
+              </button>
+            </div>
+            
+            <div className="contests-list">
+              <h3>Активные конкурсы</h3>
+              {contests.length === 0 ? (
+                <p className="no-contests">Нет активных конкурсов</p>
+              ) : (
+                <div className="contests-grid">
+                  {contests.map(c => (
+                    <div key={c.id} className="contest-card">
+                      <div className="contest-header">
+                        <span className={`contest-type ${c.type}`}>
+                          {c.type === 'deposit' ? '💰 Депозиты' : 
+                           c.type === 'referral' ? '👥 Рефералы' : 
+                           c.type === 'wagered' ? '🎰 Отыгрыш' : '🏆 Выигрыши'}
+                        </span>
+                        <button className="btn-delete" onClick={() => deleteContest(c.id)}>
+                          <i className="fa-solid fa-trash"></i>
+                        </button>
+                      </div>
+                      <h4>{c.title}</h4>
+                      <p>{c.description}</p>
+                      <div className="contest-info">
+                        <span className="prize"><i className="fa-solid fa-coins"></i> {c.prize?.toLocaleString()}₽</span>
+                        <span className="end-date"><i className="fa-solid fa-clock"></i> До: {new Date(c.end_date).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {tab === 'tops' && (
+          <div className="admin-tops" data-testid="admin-tops">
+            <h2><i className="fa-solid fa-ranking-star"></i> Топы игроков</h2>
+            
+            <div className="tops-grid">
+              <div className="top-section">
+                <h3><i className="fa-solid fa-money-bill-trend-up"></i> Топ по депозитам</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Игрок</th>
+                      <th>Депозит</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topDepositors.slice(0, 10).map((u, i) => (
+                      <tr key={u.id} className={i < 3 ? `top-${i + 1}` : ''}>
+                        <td>
+                          {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}
+                        </td>
+                        <td>{u.name}</td>
+                        <td>{u.total_deposited?.toLocaleString()}₽</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              
+              <div className="top-section">
+                <h3><i className="fa-solid fa-users"></i> Топ по рефералам</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Игрок</th>
+                      <th>Рефералов</th>
+                      <th>Заработок</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topReferrers.slice(0, 10).map((u, i) => (
+                      <tr key={u.id} className={i < 3 ? `top-${i + 1}` : ''}>
+                        <td>
+                          {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}
+                        </td>
+                        <td>{u.name}</td>
+                        <td>{u.referral_count || 0}</td>
+                        <td>{u.referral_earnings?.toLocaleString() || 0}₽</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'antiminus' && (
+          <div className="admin-antiminus" data-testid="admin-antiminus">
+            <h2><i className="fa-solid fa-shield-halved"></i> Система Анти-минус</h2>
+            <p className="antiminus-desc">
+              Система защиты банка от чрезмерных убытков. Когда игрок много выигрывает, 
+              система автоматически корректирует RTP для компенсации.
+            </p>
+            
+            <div className="antiminus-settings">
+              <div className="setting-item">
+                <label>
+                  <input 
+                    type="checkbox" 
+                    checked={antiMinusSettings.enabled} 
+                    onChange={e => setAntiMinusSettings({...antiMinusSettings, enabled: e.target.checked})} 
+                  />
+                  <span className="setting-label">Активировать систему</span>
+                </label>
+              </div>
+              
+              <div className="setting-item">
+                <label>
+                  <span className="setting-label">Максимальный процент убытка банка</span>
+                  <div className="setting-input">
+                    <input 
+                      type="range" 
+                      min="10" 
+                      max="80" 
+                      value={antiMinusSettings.max_loss_percent || 30} 
+                      onChange={e => setAntiMinusSettings({...antiMinusSettings, max_loss_percent: +e.target.value})} 
+                    />
+                    <span>{antiMinusSettings.max_loss_percent || 30}%</span>
+                  </div>
+                </label>
+                <small>При достижении этого порога RTP временно снижается</small>
+              </div>
+              
+              <div className="setting-item">
+                <label>
+                  <span className="setting-label">Дневной лимит убытков</span>
+                  <input 
+                    type="number" 
+                    value={antiMinusSettings.daily_loss_limit || 50000} 
+                    onChange={e => setAntiMinusSettings({...antiMinusSettings, daily_loss_limit: +e.target.value})} 
+                  />
+                  <span className="currency">₽</span>
+                </label>
+                <small>Максимальный убыток банка за день</small>
+              </div>
+              
+              <div className="setting-item">
+                <label>
+                  <span className="setting-label">Триггер после последовательных выигрышей</span>
+                  <input 
+                    type="number" 
+                    value={antiMinusSettings.trigger_after_losses || 5} 
+                    onChange={e => setAntiMinusSettings({...antiMinusSettings, trigger_after_losses: +e.target.value})} 
+                    min="3"
+                    max="20"
+                  />
+                </label>
+                <small>Сколько выигрышей подряд активирует защиту</small>
+              </div>
+              
+              <div className="setting-item">
+                <label>
+                  <input 
+                    type="checkbox" 
+                    checked={antiMinusSettings.recovery_mode} 
+                    onChange={e => setAntiMinusSettings({...antiMinusSettings, recovery_mode: e.target.checked})} 
+                  />
+                  <span className="setting-label">Режим восстановления</span>
+                </label>
+                <small>Автоматически восстанавливать RTP после компенсации</small>
+              </div>
+              
+              <button className="btn-save-antiminus" onClick={updateAntiMinus}>
+                <i className="fa-solid fa-save"></i> Сохранить настройки
+              </button>
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   );
