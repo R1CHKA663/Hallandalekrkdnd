@@ -1,0 +1,1015 @@
+
+================================================================================
+ФАЙЛ: admin_panel.pptx
+================================================================================
+
+
+--- СЛАЙД 1 ---
+1. Admin Panel Overview
+Central control system of the casino
+Full control over users, finance, games, bonuses, risk
+Role-based access system
+All actions logged
+
+
+--- СЛАЙД 2 ---
+2. Role & Access Management
+Super Admin (full access)
+Finance Manager
+Support Manager
+Risk Manager
+Moderator
+Granular permission system
+
+
+--- СЛАЙД 3 ---
+3. Dashboard (Main Screen)
+Total balance (bankroll)
+Daily profit/loss
+Active users online
+Total deposits/withdrawals
+Active bonuses
+Exposure monitoring
+
+
+--- СЛАЙД 4 ---
+4. User Management
+Search by ID / email
+View full profile
+View wager history
+View deposit history
+Freeze / unfreeze account
+Reset password
+Block withdrawals
+
+
+--- СЛАЙД 5 ---
+5. Manual Balance Control
+Manual add real balance
+Manual remove real balance
+Manual add bonus balance
+Manual remove bonus balance
+All actions require comment + log
+2FA confirmation for sensitive actions
+
+
+--- СЛАЙД 6 ---
+6. Deposit Management
+View all deposits
+Approve / reject manual deposits
+Manual deposit entry
+Manual deposit cancellation
+Force cancel deposit
+Transaction logs
+
+
+--- СЛАЙД 7 ---
+7. Withdrawal Management
+Approve / reject withdrawals
+Manual withdrawal adjustment
+Block suspicious withdrawal
+Auto risk scoring
+Withdrawal limits configuration
+
+
+--- СЛАЙД 8 ---
+8. Bonus Management
+Create deposit bonus
+Create no-deposit bonus
+Set wager requirement
+Set max win cap
+Set expiration time
+Mass bonus distribution
+
+
+--- СЛАЙД 9 ---
+9. Cashback & Regback Control
+Set daily cashback %
+Set weekly cashback %
+VIP tier cashback override
+Regback % configuration
+Manual cashback adjustments
+
+
+--- СЛАЙД 10 ---
+10. Referral System Control
+Set referral levels %
+Set fixed referral reward (e.g. 50 RUB)
+Anti-abuse rules configuration
+Lock referral rewards
+View referral tree
+
+
+--- СЛАЙД 11 ---
+11. RTP & Risk Configuration
+View real RTP per game
+Set target RTP (allowed range)
+Max bet limits
+Max win cap per round
+Exposure % limit
+Anti-minus thresholds
+
+
+--- СЛАЙД 12 ---
+12. Game Monitoring
+Live rounds view
+Total bets per round
+Big wins tracker
+Force stop round (emergency)
+Disable specific game
+
+
+--- СЛАЙД 13 ---
+13. Security & Logs
+Admin action logs
+Login history
+IP tracking
+Fraud detection alerts
+Export logs
+
+
+--- СЛАЙД 14 ---
+14. Chat & Support Control
+View chat messages
+Mute user
+Ban user from chat
+Respond to tickets
+Assign support agents
+
+
+--- СЛАЙД 15 ---
+15. Automation & Maintenance
+Weekly cleanup jobs
+Archive logs
+Database optimization
+Backup management
+System health monitoring
+Disaster recovery tools
+
+
+================================================================================
+ФАЙЛ: architecture.pptx
+================================================================================
+
+
+--- СЛАЙД 1 ---
+Slide 1: Project Overview
+Full Casino Architecture
+Games: Mines, Dice, Bubbles, Tower, Crash, X100
+Stack: React + Node.js + Python + MySQL + MongoDB + Redis
+Target RTP: 95%
+Scalable to 5k+ online users
+
+
+--- СЛАЙД 2 ---
+Slide 2: Core Architecture
+Frontend (React)
+Node.js (WebSocket + Realtime)
+Python (Finance + RTP + Risk)
+MySQL (Money & Critical Data)
+MongoDB (History & Chat)
+Redis (Live State)
+
+
+--- СЛАЙД 3 ---
+Slide 3: RTP Formula Basics
+RTP = Σ (Probability × Multiplier)
+Target RTP = 95%
+House Edge = 5%
+All games mathematically balanced
+
+
+--- СЛАЙД 4 ---
+Slide 4: X100 Wheel Structure
+Wheel multipliers:
+1x, 2x, 5x, 10x, 50x, 100x
+We assign probabilities so total EV = 0.95
+
+
+--- СЛАЙД 5 ---
+Slide 5: X100 Example Probability Set
+Example balanced probabilities:
+1x = 0.42
+2x = 0.25
+5x = 0.15
+10x = 0.09
+50x = 0.06
+100x = 0.03
+Normalized to reach RTP 95%
+
+
+--- СЛАЙД 6 ---
+Slide 6: X100 RTP Formula
+RTP = Σ(P × M)
+Must equal 0.95
+Adjust probabilities, not multipliers
+Wheel is pre-determined before animation
+
+
+--- СЛАЙД 7 ---
+Slide 7: Crash Distribution Logic
+Crash uses exponential distribution
+F(x) = 1 - (1/x)
+House edge applied at generation
+Provably Fair seed system
+
+
+--- СЛАЙД 8 ---
+Slide 8: Crash 95% RTP
+Crash point derived from hash
+Multiply by 0.95
+Expected value = 0.95
+No post-result manipulation
+
+
+--- СЛАЙД 9 ---
+Slide 9: Crash Volatility
+High variance game
+Rare high multipliers
+Frequent small crashes
+Long-term convergence to 95%
+
+
+--- СЛАЙД 10 ---
+Slide 10: Variance Explanation
+Variance measures payout spread
+High volatility = bigger swings
+Crash > Mines > Dice in volatility
+
+
+--- СЛАЙД 11 ---
+Slide 11: Volatility Control
+Control via payout caps
+Control via max bet limits
+Control via exposure limits
+Never alter outcome unfairly
+
+
+--- СЛАЙД 12 ---
+Slide 12: Exposure Control System
+Calculate total potential payout per round
+Limit max exposure to % of bankroll
+Block bets if exposure too high
+
+
+--- СЛАЙД 13 ---
+Slide 13: Risk Pool Table
+risk_pool:
+- total_bank
+- max_single_win_percent
+- max_round_exposure_percent
+
+
+--- СЛАЙД 14 ---
+Slide 14: Dynamic Bet Limits
+max_bet = total_bank × risk_factor
+Adjust automatically as bankroll changes
+
+
+--- СЛАЙД 15 ---
+Slide 15: Mines RTP 95%
+Multiplier = (1 / cumulative_safe_probability) × 0.95
+Seed fixed before first click
+
+
+--- СЛАЙД 16 ---
+Slide 16: Dice RTP 95%
+Multiplier = 0.95 / chance
+Example 49% → 1.938x
+
+
+--- СЛАЙД 17 ---
+Slide 17: Tower RTP 95%
+Multiplier = 0.95 / cumulative_probability
+Levels predefined
+
+
+--- СЛАЙД 18 ---
+Slide 18: Bubbles RTP 95%
+Same math as Mines
+House edge embedded in multiplier
+
+
+--- СЛАЙД 19 ---
+Slide 19: Provably Fair System
+server_seed
+client_seed
+nonce
+HMAC_SHA256
+Reveal server seed after round
+
+
+--- СЛАЙД 20 ---
+Slide 20: Backend Flow
+Player Bet → Node → Python Finance
+Balance Lock
+Result Generation
+Payout Settlement
+
+
+--- СЛАЙД 21 ---
+Slide 21: Database Roles
+MySQL:
+Users, Balances, Transactions, Wagers
+MongoDB:
+Chat, Round History, Logs
+
+
+--- СЛАЙД 22 ---
+Slide 22: Redis Usage
+Stores live round state
+Online players
+Temporary bet data
+Reduces DB load
+
+
+--- СЛАЙД 23 ---
+Slide 23: Scaling to 5k+ Online
+Load Balancer
+Multiple Node instances
+Redis adapter for WebSocket
+MySQL master + replica
+
+
+--- СЛАЙД 24 ---
+Slide 24: WebSocket Scaling
+Use socket.io with Redis adapter
+Shared round state
+Horizontal scaling
+
+
+--- СЛАЙД 25 ---
+Slide 25: Cleanup Strategy
+Mongo cleanup weekly
+Archive old MySQL bets
+Never delete financial records
+
+
+--- СЛАЙД 26 ---
+Slide 26: Safe Data to Delete
+Chat older than 30 days
+Logs older than 14 days
+Temporary sessions
+
+
+--- СЛАЙД 27 ---
+Slide 27: Data Never to Delete
+Balances
+Transactions
+Withdrawals
+Bonuses
+Wagers
+
+
+--- СЛАЙД 28 ---
+Slide 28: Design Principles
+Depth
+Shadows
+Micro-animations
+Realistic gradients
+Not flat AI-style UI
+
+
+--- СЛАЙД 29 ---
+Slide 29: Professional Risk Strategy
+Bankroll management
+Volatility distribution
+Exposure limits
+Liquidity buffer
+
+
+--- СЛАЙД 30 ---
+Slide 30: Final System Overview
+Mathematical RTP 95%
+Fair randomness
+Scalable infrastructure
+Controlled risk
+Production-ready architecture
+
+
+================================================================================
+ФАЙЛ: bonus_wheel.pptx
+================================================================================
+
+
+--- СЛАЙД 1 ---
+1. Project Overview
+Full scalable casino ecosystem
+6 core games
+95% RTP target
+Advanced bonus & retention system
+Sustainable economy model
+
+
+--- СЛАЙД 2 ---
+2. Core Infrastructure
+Frontend: React
+Realtime: Node.js WebSocket
+Game math: Python
+MySQL: financial data
+MongoDB: logs & chat
+Redis: live rounds
+
+
+--- СЛАЙД 3 ---
+3. Financial Architecture
+Real balance separated from bonus balance
+Promo balance separated
+All transactions logged
+Immutable ledger system
+
+
+--- СЛАЙД 4 ---
+4. Bonus Wheel (Daily Spin)
+Available once per 24 hours
+Random bonus reward
+Controlled probability table
+Server-side generation
+
+
+--- СЛАЙД 5 ---
+5. Bonus Wheel Probability Example
+5% → 100 RUB bonus
+10% → 50 RUB bonus
+20% → 25 RUB bonus
+65% → Free spins / small reward
+Expected RTP controlled under 2% of turnover
+
+
+--- СЛАЙД 6 ---
+6. Bonus Wheel Protection
+Wager requirement x20
+Max withdraw from wheel = 500 RUB
+Bonus expires in 48h
+Cannot combine with other promos
+
+
+--- СЛАЙД 7 ---
+7. Deposit Bonus System
+100 RUB fixed bonus
+100% match bonus
+Tier-based deposit bonuses
+First deposit special reward
+
+
+--- СЛАЙД 8 ---
+8. Promo Codes System
+Public promo codes
+VIP-only codes
+Time-limited codes
+Deposit-required codes
+Wager-required codes
+
+
+--- СЛАЙД 9 ---
+9. Promo Balance Rules
+Promo balance separate
+Withdraw limit = 500 RUB
+Wager required
+Auto burn after expiration
+
+
+--- СЛАЙД 10 ---
+10. Cashback System
+Daily cashback 5–10%
+Weekly VIP cashback 10–20%
+Paid as bonus balance
+Claim manually to increase engagement
+
+
+--- СЛАЙД 11 ---
+11. Regback System
+Permanent % of house edge returned
+Level-based increase
+Calculated weekly
+Encourages high volume play
+
+
+--- СЛАЙД 12 ---
+12. Level System
+XP from wager volume
+Levels 1–50
+Unlock perks
+Higher cashback
+Exclusive promos
+
+
+--- СЛАЙД 13 ---
+13. Referral System
+50 RUB per active referral
+Referral must deposit
+Multi-level commission %
+
+
+--- СЛАЙД 14 ---
+14. Referral Anti-Abuse
+If referrals > deposits ×3 → rewards locked
+Minimum own deposit required
+IP & device fingerprint checks
+
+
+--- СЛАЙД 15 ---
+15. Leaderboard System
+Top wager leaderboard
+Top profit leaderboard
+Monthly prize pools
+
+
+--- СЛАЙД 16 ---
+16. Tournament System
+Weekly competitions
+Entry via wager volume
+Prize distribution system
+
+
+--- СЛАЙД 17 ---
+17. Anti-Minus System
+Exposure limits per round
+Max win cap
+Max bet dynamic adjustment
+Daily loss threshold monitoring
+
+
+--- СЛАЙД 18 ---
+18. RTP Control
+Target RTP = 95%
+Game-specific configuration
+Long-term convergence logic
+
+
+--- СЛАЙД 19 ---
+19. Crash & X100 Logic
+Predefined probability tables
+Server-generated results
+Animation independent from outcome
+
+
+--- СЛАЙД 20 ---
+20. Bot Activity System
+Simulated small bets
+Random timing
+Only visual layer
+No impact on real bankroll
+
+
+--- СЛАЙД 21 ---
+21. Admin Panel – Core
+User management
+Balance management
+Deposit/withdraw control
+Bonus configuration
+
+
+--- СЛАЙД 22 ---
+22. Admin – Bonus Control
+Create wheel rewards
+Set probability weights
+Configure wager & caps
+Mass distribution tools
+
+
+--- СЛАЙД 23 ---
+23. Admin – Promo Management
+Generate promo codes
+Limit activations
+Limit by level
+Set expiration
+
+
+--- СЛАЙД 24 ---
+24. Admin – Risk Dashboard
+Daily P/L
+Total exposure
+Top winners
+RTP per game
+
+
+--- СЛАЙД 25 ---
+25. Withdrawal Rules
+Promo withdrawals capped at 500 RUB
+KYC required for higher withdrawals
+Manual review option
+
+
+--- СЛАЙД 26 ---
+26. Security System
+JWT auth
+Rate limiting
+WAF protection
+Encrypted balances
+
+
+--- СЛАЙД 27 ---
+27. DDoS Protection
+CDN + Cloudflare
+IP throttling
+Auto scaling servers
+
+
+--- СЛАЙД 28 ---
+28. Database Cleanup
+Delete chat >30 days
+Archive logs
+Keep financial data permanent
+
+
+--- СЛАЙД 29 ---
+29. Weekly Maintenance
+Cron cleanup jobs
+Backup automation
+Index optimization
+
+
+--- СЛАЙД 30 ---
+30. UX Improvements
+Professional casino-style UI
+3D depth
+Micro animations
+Non-generic design
+
+
+--- СЛАЙД 31 ---
+31. Engagement Mechanics
+Daily login streak
+Random surprise drops
+Mystery bonus events
+
+
+--- СЛАЙД 32 ---
+32. Retention Strategy
+Small frequent rewards
+Controlled large rewards
+Balanced economy
+
+
+--- СЛАЙД 33 ---
+33. Growth Strategy
+Referral + leaderboard combo
+Seasonal promotions
+Limited-time events
+
+
+--- СЛАЙД 34 ---
+34. Sustainability Model
+5% house edge
+Bonus budget control
+Exposure limit system
+Long-term profitability
+
+
+--- СЛАЙД 35 ---
+35. Final Summary
+Scalable architecture
+Balanced bonus economy
+Controlled RTP
+Attractive promotions
+Safe & secure infrastructure
+
+
+================================================================================
+ФАЙЛ: full_system.pptx
+================================================================================
+
+
+--- СЛАЙД 1 ---
+1. Project Vision
+Build scalable online casino platform
+6 Games (Mines, Dice, Bubbles, Tower, Crash, X100)
+Target RTP 95%
+Strong retention & bonus system
+Fair, scalable, risk-controlled
+
+
+--- СЛАЙД 2 ---
+2. Core Stack
+Frontend: React
+Realtime: Node.js + WebSocket
+Finance & Math: Python
+MySQL: balances & transactions
+MongoDB: chat & logs
+Redis: live rounds
+
+
+--- СЛАЙД 3 ---
+3. Database Separation
+MySQL:
+Users
+Balances
+Transactions
+Wagers
+Bonuses
+Withdrawals
+MongoDB:
+Chat
+Game history
+Logs
+Analytics
+
+
+--- СЛАЙД 4 ---
+4. RTP System
+RTP = Σ (Probability × Multiplier)
+Target RTP = 95%
+House Edge = 5%
+All games converge long-term
+
+
+--- СЛАЙД 5 ---
+5. Exposure Control
+Limit max payout per round
+Max single win % of bankroll
+Max total round exposure
+Auto adjust max bet
+
+
+--- СЛАЙД 6 ---
+6. Anti-Minus System
+If daily profit < threshold
+Lower max bet temporarily
+Reduce exposure cap
+Never change results unfairly
+
+
+--- СЛАЙД 7 ---
+7. Provably Fair
+Server seed
+Client seed
+Nonce
+Hash verification
+Reveal seed after round
+
+
+--- СЛАЙД 8 ---
+8. Crash Logic
+Exponential distribution
+Expected value = 0.95
+High volatility game
+
+
+--- СЛАЙД 9 ---
+9. X100 Wheel Logic
+Predefined probabilities
+RTP calculated to 95%
+Wheel animation only visual
+
+
+--- СЛАЙД 10 ---
+10. Mines Logic
+Board generated at round start
+Multiplier = (1 / probability) × 0.95
+
+
+--- СЛАЙД 11 ---
+11. Dice Logic
+Multiplier = 0.95 / chance
+Instant result game
+
+
+--- СЛАЙД 12 ---
+12. Tower & Bubbles
+Level probability tree
+Cumulative multiplier × 0.95
+
+
+--- СЛАЙД 13 ---
+13. Admin Panel Overview
+User management
+Balance management
+Bonus control
+RTP configuration
+Risk monitoring
+
+
+--- СЛАЙД 14 ---
+14. Admin – User Control
+Freeze account
+Adjust balance
+View wagers
+View deposits
+Reset bonus
+
+
+--- СЛАЙД 15 ---
+15. Admin – Risk Dashboard
+Daily profit/loss
+Active exposure
+Top winners
+Top deposits
+
+
+--- СЛАЙД 16 ---
+16. Bonus System Overview
+Deposit bonuses
+No-deposit bonus
+Cashback
+Level rewards
+Referral rewards
+
+
+--- СЛАЙД 17 ---
+17. Wagering System
+Wager requirement (x20 example)
+Track bonus balance separately
+Only real balance withdrawable
+
+
+--- СЛАЙД 18 ---
+18. Bonus Balance Rules
+Bonus balance locked
+Cannot withdraw
+Cannot transfer in chat
+Must complete wager
+
+
+--- СЛАЙД 19 ---
+19. Max Win From Bonus
+Example: 300 RUB cap
+After wager completed
+Max withdraw = 300
+Rest burned
+
+
+--- СЛАЙД 20 ---
+20. Bonus Expiration
+If wager not completed → remove bonus
+Auto expire after X days
+
+
+--- СЛАЙД 21 ---
+21. Deposit Bonus Example
+100% up to 300 RUB
+Wager x20
+Min deposit required
+
+
+--- СЛАЙД 22 ---
+22. Cashback System
+Daily cashback 5–10% of net loss
+Weekly VIP cashback 10–20%
+Paid as bonus balance
+
+
+--- СЛАЙД 23 ---
+23. Level System
+XP from wager volume
+Levels 1–50
+Higher level = higher cashback
+
+
+--- СЛАЙД 24 ---
+24. VIP Levels
+Bronze
+Silver
+Gold
+Platinum
+Diamond
+Each with perks
+
+
+--- СЛАЙД 25 ---
+25. Daily Bonus
+Small free reward
+Wager required
+Encourages daily login
+
+
+--- СЛАЙД 26 ---
+26. Weekly Bonus
+Based on wager volume
+Reward increases by tier
+
+
+--- СЛАЙД 27 ---
+27. Regback System
+Permanent % of house edge returned
+Example: 10% regback
+Calculated weekly
+
+
+--- СЛАЙД 28 ---
+28. Referral System Core
+Level 1: 10% of house edge
+Level 2: 5%
+Level 3: 2%
+
+
+--- СЛАЙД 29 ---
+29. Fixed Referral Reward
+50 RUB per referral
+Unlocked only if referral deposits
+
+
+--- СЛАЙД 30 ---
+30. Anti-Abuse Referral Rule
+If referrals > deposits ×3
+Referral rewards locked
+Prevent fake accounts
+
+
+--- СЛАЙД 31 ---
+31. Referral Withdraw Rules
+Referral balance separate
+Requires minimal own deposit
+Anti-multi-account checks
+
+
+--- СЛАЙД 32 ---
+32. Marketing Incentives
+Leaderboard prizes
+Monthly tournaments
+VIP-exclusive promos
+
+
+--- СЛАЙД 33 ---
+33. Leaderboard System
+Top wager volume
+Top profit
+Top referrals
+Prize pool distribution
+
+
+--- СЛАЙД 34 ---
+34. Retention Mechanics
+Streak rewards
+Surprise drops
+Seasonal events
+
+
+--- СЛАЙД 35 ---
+35. Bot System (Crash/X100)
+Simulated bets
+Randomized behavior
+Improves perceived activity
+
+
+--- СЛАЙД 36 ---
+36. Scaling to 5k+ Online
+Load balancer
+Multiple Node instances
+Redis shared state
+
+
+--- СЛАЙД 37 ---
+37. WebSocket Scaling
+Socket.io + Redis adapter
+Shared round sync
+
+
+--- СЛАЙД 38 ---
+38. Security
+JWT authentication
+Rate limiting
+WAF + Cloudflare
+
+
+--- СЛАЙД 39 ---
+39. DDoS Protection
+CDN
+IP throttling
+Auto scaling instances
+
+
+--- СЛАЙД 40 ---
+40. Data Cleanup
+Delete chat >30 days
+Archive old logs
+Keep financial data forever
+
+
+--- СЛАЙД 41 ---
+41. Weekly Maintenance Job
+Cron cleanup
+Archive Mongo logs
+Optimize MySQL indexes
+
+
+--- СЛАЙД 42 ---
+42. Player Experience Design
+Depth & shadows
+Micro-animations
+Sound effects
+Not flat UI
+
+
+--- СЛАЙД 43 ---
+43. Fairness Transparency
+Show RTP publicly
+Show provably fair hash
+Display live bets
+
+
+--- СЛАЙД 44 ---
+44. Balanced Growth Strategy
+Bonuses attractive but capped
+Exposure controlled
+Sustainable house edge
+
+
+--- СЛАЙД 45 ---
+45. Final System Summary
+Mathematically stable 95% RTP
+Controlled risk
+Engaging bonuses
+Scalable infrastructure
+Admin fully in control
+
