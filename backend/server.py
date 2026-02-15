@@ -25,6 +25,7 @@ from collections import defaultdict
 import asyncio
 import time
 import aiomysql
+from mysql_service import mysql_service
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
