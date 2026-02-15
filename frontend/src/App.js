@@ -4106,6 +4106,9 @@ const AdminDashboard = () => {
           <button className={tab === 'users' ? 'active' : ''} onClick={() => setTab('users')}><i className="fa-solid fa-users"></i> Пользователи</button>
           <button className={tab === 'withdraws' ? 'active' : ''} onClick={() => setTab('withdraws')}><i className="fa-solid fa-money-bill-transfer"></i> Выводы</button>
           <button className={tab === 'promos' ? 'active' : ''} onClick={() => setTab('promos')}><i className="fa-solid fa-ticket"></i> Промокоды</button>
+          <button className={tab === 'contests' ? 'active' : ''} onClick={() => setTab('contests')}><i className="fa-solid fa-trophy"></i> Конкурсы</button>
+          <button className={tab === 'tops' ? 'active' : ''} onClick={() => setTab('tops')}><i className="fa-solid fa-ranking-star"></i> Топы</button>
+          <button className={tab === 'antiminus' ? 'active' : ''} onClick={() => setTab('antiminus')}><i className="fa-solid fa-shield-halved"></i> Анти-минус</button>
           <button className={tab === 'support' ? 'active' : ''} onClick={() => setTab('support')}><i className="fa-solid fa-headset"></i> Поддержка</button>
           <button onClick={logout}><i className="fa-solid fa-sign-out"></i> Выход</button>
         </nav>
