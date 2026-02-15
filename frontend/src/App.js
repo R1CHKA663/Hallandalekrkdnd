@@ -3925,6 +3925,18 @@ const AdminDashboard = () => {
   const [rtpSettings, setRtpSettings] = useState({});
   const [editingUser, setEditingUser] = useState(null);
   const [manualDepositAmount, setManualDepositAmount] = useState(150);
+  // New states for contests, tops, anti-minus
+  const [contests, setContests] = useState([]);
+  const [newContest, setNewContest] = useState({ title: '', description: '', prize: 10000, end_date: '', type: 'deposit' });
+  const [topDepositors, setTopDepositors] = useState([]);
+  const [topReferrers, setTopReferrers] = useState([]);
+  const [antiMinusSettings, setAntiMinusSettings] = useState({
+    enabled: true,
+    max_loss_percent: 30,
+    recovery_mode: true,
+    daily_loss_limit: 50000,
+    trigger_after_losses: 5
+  });
   const navigate = useNavigate();
 
   const adminApi = axios.create({ baseURL: API });
