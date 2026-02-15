@@ -221,6 +221,10 @@ async def verify_email(request: VerifyEmailRequest, req: Request):
         # Получаем полные данные пользователя
         user_data = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
         
+        # Удаляем использованные данные верификации
+        if request.email in verification_codes:
+            del verification_codes[request.email]
+        
         logger.info(f"✅ User registered via email: {reg_data['email']}")
         
         return {
