@@ -243,6 +243,10 @@ async def startup_event():
         logger.info("✅ X100 game started")
     except Exception as e:
         logger.error(f"❌ Failed to start X100 game: {e}")
+    
+    # Инициализируем wager service с базой данных
+    wager_service.db = db
+    logger.info("✅ Wager service initialized")
 
 @app.on_event("shutdown")
 async def shutdown_event():
