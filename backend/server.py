@@ -5669,6 +5669,12 @@ api_router.include_router(email_auth_router)
 # Подключаем bonus system router
 api_router.include_router(bonus_router)
 
+# Подключаем Crash game router
+api_router.include_router(crash_router)
+
+# Подключаем X100 game router
+api_router.include_router(x100_router)
+
 app.include_router(api_router)
 
 app.add_middleware(
