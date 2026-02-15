@@ -5524,6 +5524,87 @@ async def slot_win(request: Request):
 
 # ============== END SLOTS API ==============
 
+# ============== DUAL BALANCE & WAGER API ==============
+
+@api_router.get("/balance/detailed")
+async def get_detailed_balance(user: dict = Depends(get_current_user)):
+    """Получение детального баланса (real + bonus + wager info)"""
+    try:
+        balance = await mysql_service.get_user_balance(user["id"])
+        wager = await mysql_service.get_active_wager(user["id"])
+        
+        result = {
+            "real_balance": float(balance['real_balance']) if balance else 0.0,
+            "bonus_balance": float(balance['bonus_balance']) if balance else 0.0,
+            "promo_balance": float(balance.get('promo_balance', 0)) if balance else 0.0,
+            "total_balance": 0.0,
+            "wager": None
+        }
+        
+        result["total_balance"] = result["real_balance"] + result["bonus_balance"] + result["promo_balance"]
+        
+        if wager and wager['status'] == 'active':
+            result["wager"] = {
+                "wager_left": float(wager['wager_left']),
+                "wager_total": float(wager['wager_total']),
+                "wager_progress": round((float(wager['wager_total']) - float(wager['wager_left'])) / float(wager['wager_total']) * 100, 2),
+                "max_withdraw": float(wager['max_withdraw'])
+            }
+        
+        return result
+    except Exception as e:
+        logger.error(f"Error getting detailed balance: {e}")
+        # Fallback to MongoDB
+        return {
+            "real_balance": user.get("deposit_balance", user.get("balance", 0)),
+            "bonus_balance": user.get("bonus_balance", 0),
+            "promo_balance": user.get("promo_balance", 0),
+            "total_balance": user.get("balance", 0),
+            "wager": None
+        }
+
+@api_router.get("/withdrawal/check")
+async def check_withdrawal(user: dict = Depends(get_current_user)):
+    """Проверка возможности вывода средств"""
+    from game_helpers import can_withdraw as check_can_withdraw
+    
+    can_withdraw, reason, max_amount = await check_can_withdraw(user["id"])
+    
+    return {
+        "can_withdraw": can_withdraw,
+        "reason": reason,
+        "max_withdraw": max_amount
+    }
+
+@api_router.post("/admin/bonus/add")
+async def admin_add_bonus(request: Request, _=Depends(verify_admin_token)):
+    """Админ: добавить бонус с вейджером"""
+    from game_helpers import add_bonus_with_wager
+    
+    data = await request.json()
+    user_id = data.get("user_id")
+    bonus_amount = float(data.get("amount", 0))
+    wager_multiplier = int(data.get("wager_multiplier", 30))
+    max_withdraw = float(data.get("max_withdraw", 300.0))
+    
+    if not user_id or bonus_amount <= 0:
+        raise HTTPException(status_code=400, detail="Invalid parameters")
+    
+    success = await add_bonus_with_wager(
+        user_id=user_id,
+        bonus_amount=bonus_amount,
+        bonus_type='admin',
+        wager_multiplier=wager_multiplier,
+        max_withdraw=max_withdraw
+    )
+    
+    if success:
+        return {"success": True, "message": f"Bonus {bonus_amount}₽ added with wager x{wager_multiplier}"}
+    else:
+        raise HTTPException(status_code=500, detail="Failed to add bonus")
+
+# ============== END DUAL BALANCE & WAGER API ==============
+
 app.include_router(api_router)
 
 app.add_middleware(
