@@ -253,6 +253,18 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         user = await db.users.find_one({"id": user_id}, {"_id": 0})
         if not user:
             raise HTTPException(status_code=401, detail="Пользователь не найден")
+        
+        # Получаем баланс из MySQL если доступен
+        try:
+            mysql_balance = await mysql_service.get_user_balance(user_id)
+            if mysql_balance:
+                user['balance'] = float(mysql_balance['real_balance'])
+                user['deposit_balance'] = float(mysql_balance['real_balance'])
+                user['bonus_balance'] = float(mysql_balance['bonus_balance'])
+                user['promo_balance'] = float(mysql_balance.get('promo_balance', 0))
+        except:
+            pass  # Fallback к MongoDB балансу
+            
         return user
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Токен истек")
