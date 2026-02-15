@@ -1033,6 +1033,8 @@ def get_mines_coefficient(bombs: int, opened: int) -> float:
 
 @api_router.post("/games/mines/play")
 async def mines_play(request: Request, user: dict = Depends(get_current_user), _=rate_limit("games")):
+    from game_helpers import place_bet_dual_balance, get_user_balance_dual
+    
     data = await request.json()
     if user.get("is_ban"):
         raise HTTPException(status_code=403, detail="Ваш аккаунт заблокирован")
@@ -1041,26 +1043,47 @@ async def mines_play(request: Request, user: dict = Depends(get_current_user), _
     if active_game:
         raise HTTPException(status_code=400, detail="У вас есть активная игра")
     
-    bet = min(float(data.get("bet", 10)), user["balance"], MAX_BET)
+    # Получаем баланс из MySQL
+    real_bal, bonus_bal, total_bal = await get_user_balance_dual(user["id"])
+    
+    bet = min(float(data.get("bet", 10)), total_bal, MAX_BET)
     bombs = int(data.get("bombs", 5))
-    if bet < 1:
+    if bet < 1 or total_bal < bet:
         raise HTTPException(status_code=400, detail="Недостаточно средств")
     
-    await db.users.update_one({"id": user["id"]}, {"$inc": {"balance": -bet}})
-    await decrease_wager(user["id"], bet)
+    # Размещаем ставку через dual balance систему
+    bet_result = await place_bet_dual_balance(user["id"], bet, "mines", db)
+    if not bet_result:
+        raise HTTPException(status_code=400, detail="Ошибка размещения ставки")
     
     all_positions = list(range(1, 26))
     random.shuffle(all_positions)
     mines_positions = all_positions[:bombs]
     
     game = {
-        "id": str(uuid.uuid4()), "user_id": user["id"], "bet": bet, "bombs": bombs,
-        "mines": mines_positions, "clicked": [], "win": 0.0, "active": True,
+        "id": str(uuid.uuid4()), 
+        "user_id": user["id"], 
+        "bet": bet, 
+        "bombs": bombs,
+        "mines": mines_positions, 
+        "clicked": [], 
+        "win": 0.0, 
+        "active": True,
+        "bet_source": bet_result,  # Сохраняем источник ставки
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     await db.mines_games.insert_one(game)
     
-    return {"success": True, "balance": round_money(user["balance"] - bet), "game_id": game["id"]}
+    # Получаем обновленный баланс
+    real_bal, bonus_bal, total_bal = await get_user_balance_dual(user["id"])
+    
+    return {
+        "success": True, 
+        "balance": round_money(total_bal), 
+        "real_balance": round_money(real_bal),
+        "bonus_balance": round_money(bonus_bal),
+        "game_id": game["id"]
+    }
 
 @api_router.post("/games/mines/press")
 async def mines_press(request: Request, user: dict = Depends(get_current_user), _=rate_limit("games")):
