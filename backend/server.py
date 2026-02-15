@@ -1166,6 +1166,8 @@ async def mines_press(request: Request, user: dict = Depends(get_current_user), 
 
 @api_router.post("/games/mines/take")
 async def mines_take(user: dict = Depends(get_current_user)):
+    from game_helpers import settle_win_dual_balance, get_user_balance_dual
+    
     game = await db.mines_games.find_one({"user_id": user["id"], "active": True}, {"_id": 0})
     if not game:
         raise HTTPException(status_code=400, detail="У вас нет активных игр")
@@ -1177,7 +1179,31 @@ async def mines_take(user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=400, detail="Нечего забирать")
     
     await db.mines_games.update_one({"id": game["id"]}, {"$set": {"active": False}})
-    await db.users.update_one({"id": user["id"]}, {"$inc": {"balance": win}})
+    
+    # Начисляем выигрыш через dual balance систему
+    bet_source = game.get("bet_source", {"from_real": game["bet"], "from_bonus": 0})
+    success = await settle_win_dual_balance(user["id"], bet_source, win, "mines")
+    
+    if not success:
+        logger.error(f"Failed to settle win for user {user['id']}")
+        # Fallback на MongoDB
+        await db.users.update_one({"id": user["id"]}, {"$inc": {"balance": win}})
+    
+    await update_bank("mines", "win", win - game["bet"], user)
+    
+    # Track RTP statistics for Mines (win)
+    await track_rtp_stat("mines", game["bet"], win)
+    
+    # Получаем обновленный баланс
+    real_bal, bonus_bal, total_bal = await get_user_balance_dual(user["id"])
+    
+    return {
+        "success": True, 
+        "win": win, 
+        "balance": round_money(total_bal),
+        "real_balance": round_money(real_bal),
+        "bonus_balance": round_money(bonus_bal)
+    }
     await update_bank("mines", "win", win - game["bet"], user)
     await track_rtp_stat("mines", game["bet"], win)
     
