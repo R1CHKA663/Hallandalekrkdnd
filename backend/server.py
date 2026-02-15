@@ -31,6 +31,8 @@ from bonus_system import bonus_router
 from crash_game import crash_router, start_crash_game
 from x100_game import x100_router, start_x100_game
 from admin_panel import admin_router
+from risk_manager import risk_router, risk_manager
+from wager_service import wager_router, wager_service
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
