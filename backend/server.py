@@ -227,6 +227,19 @@ async def startup_event():
     except Exception as e:
         logger.error(f"❌ MySQL connection failed: {e}")
         logger.info("⚠️ Running without MySQL (MongoDB only)")
+    
+    # Запускаем игровые циклы
+    try:
+        await start_crash_game(db)
+        logger.info("✅ Crash game started")
+    except Exception as e:
+        logger.error(f"❌ Failed to start Crash game: {e}")
+    
+    try:
+        await start_x100_game(db)
+        logger.info("✅ X100 game started")
+    except Exception as e:
+        logger.error(f"❌ Failed to start X100 game: {e}")
 
 @app.on_event("shutdown")
 async def shutdown_event():
