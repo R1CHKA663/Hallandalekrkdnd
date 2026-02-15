@@ -5681,6 +5681,141 @@ async def admin_add_bonus(request: Request, _=Depends(verify_admin_token)):
     else:
         raise HTTPException(status_code=500, detail="Failed to add bonus")
 
+# ============== CONTESTS API ==============
+
+@api_router.get("/admin/contests")
+async def admin_get_contests(_=Depends(verify_admin_token)):
+    """Получить список всех конкурсов"""
+    contests = await db.contests.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return {"success": True, "contests": contests}
+
+@api_router.post("/admin/contest")
+async def admin_create_contest(request: Request, _=Depends(verify_admin_token)):
+    """Создать новый конкурс"""
+    data = await request.json()
+    
+    if not data.get("title"):
+        raise HTTPException(status_code=400, detail="Название конкурса обязательно")
+    
+    contest = {
+        "id": str(uuid.uuid4()),
+        "title": data.get("title"),
+        "description": data.get("description", ""),
+        "type": data.get("type", "deposit"),  # deposit, referral, wagered, wins
+        "prize": float(data.get("prize", 10000)),
+        "end_date": data.get("end_date"),
+        "is_active": True,
+        "participants": [],
+        "winners": [],
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.contests.insert_one(contest)
+    contest.pop("_id", None)
+    
+    logging.info(f"Contest created: {contest['title']}")
+    return {"success": True, "contest": contest}
+
+@api_router.delete("/admin/contest/{contest_id}")
+async def admin_delete_contest(contest_id: str, _=Depends(verify_admin_token)):
+    """Удалить конкурс"""
+    result = await db.contests.delete_one({"id": contest_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Конкурс не найден")
+    return {"success": True}
+
+@api_router.get("/contests/active")
+async def get_active_contests():
+    """Получить активные конкурсы для отображения на сайте"""
+    now = datetime.now(timezone.utc).isoformat()
+    contests = await db.contests.find(
+        {"is_active": True, "$or": [{"end_date": {"$gte": now}}, {"end_date": None}]},
+        {"_id": 0}
+    ).to_list(20)
+    return {"success": True, "contests": contests}
+
+# ============== TOPS API ==============
+
+@api_router.get("/admin/top-depositors")
+async def admin_top_depositors(_=Depends(verify_admin_token)):
+    """Топ игроков по депозитам"""
+    users = await db.users.find({}, {"_id": 0}).sort("total_deposited", -1).limit(50).to_list(50)
+    return {"success": True, "users": users}
+
+@api_router.get("/admin/top-referrers")
+async def admin_top_referrers(_=Depends(verify_admin_token)):
+    """Топ игроков по рефералам"""
+    users = await db.users.find({}, {"_id": 0}).sort("referral_count", -1).limit(50).to_list(50)
+    return {"success": True, "users": users}
+
+@api_router.get("/tops/public")
+async def get_public_tops():
+    """Публичные топы для отображения на сайте"""
+    top_depositors = await db.users.find(
+        {},
+        {"_id": 0, "id": 1, "name": 1, "total_deposited": 1, "avatar": 1}
+    ).sort("total_deposited", -1).limit(10).to_list(10)
+    
+    top_referrers = await db.users.find(
+        {},
+        {"_id": 0, "id": 1, "name": 1, "referral_count": 1, "referral_earnings": 1, "avatar": 1}
+    ).sort("referral_count", -1).limit(10).to_list(10)
+    
+    # Hide sensitive data
+    for u in top_depositors:
+        u["name"] = u.get("name", "Player")[:8] + "..."
+    for u in top_referrers:
+        u["name"] = u.get("name", "Player")[:8] + "..."
+    
+    return {
+        "success": True,
+        "top_depositors": top_depositors,
+        "top_referrers": top_referrers
+    }
+
+# ============== ANTI-MINUS SYSTEM API ==============
+
+@api_router.get("/admin/antiminus")
+async def admin_get_antiminus(_=Depends(verify_admin_token)):
+    """Получить настройки системы Анти-минус"""
+    settings = await db.settings.find_one({"id": "antiminus"}, {"_id": 0})
+    if not settings:
+        settings = {
+            "id": "antiminus",
+            "enabled": True,
+            "max_loss_percent": 30,
+            "recovery_mode": True,
+            "daily_loss_limit": 50000,
+            "trigger_after_losses": 5,
+            "current_daily_loss": 0,
+            "last_reset": datetime.now(timezone.utc).isoformat()
+        }
+        await db.settings.insert_one(settings)
+        settings.pop("_id", None)
+    return {"success": True, "settings": settings}
+
+@api_router.put("/admin/antiminus")
+async def admin_update_antiminus(request: Request, _=Depends(verify_admin_token)):
+    """Обновить настройки системы Анти-минус"""
+    data = await request.json()
+    
+    update_data = {
+        "enabled": data.get("enabled", True),
+        "max_loss_percent": int(data.get("max_loss_percent", 30)),
+        "recovery_mode": data.get("recovery_mode", True),
+        "daily_loss_limit": float(data.get("daily_loss_limit", 50000)),
+        "trigger_after_losses": int(data.get("trigger_after_losses", 5))
+    }
+    
+    await db.settings.update_one(
+        {"id": "antiminus"},
+        {"$set": update_data},
+        upsert=True
+    )
+    
+    logging.info(f"Anti-minus settings updated: {update_data}")
+    return {"success": True}
+
 # ============== END DUAL BALANCE & WAGER API ==============
 
 # Подключаем email auth router
