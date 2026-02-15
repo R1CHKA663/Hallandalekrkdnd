@@ -3971,6 +3971,19 @@ const AdminDashboard = () => {
         if (res.data.success) setPromos(res.data.promos);
       } else if (tab === 'support') {
         // Support data fetched within SupportAdminPanel component
+      } else if (tab === 'contests') {
+        const res = await adminApi.get('/admin/contests');
+        if (res.data.success) setContests(res.data.contests || []);
+      } else if (tab === 'tops') {
+        const [depRes, refRes] = await Promise.all([
+          adminApi.get('/admin/top-depositors'),
+          adminApi.get('/admin/top-referrers')
+        ]);
+        if (depRes.data.success) setTopDepositors(depRes.data.users || []);
+        if (refRes.data.success) setTopReferrers(refRes.data.users || []);
+      } else if (tab === 'antiminus') {
+        const res = await adminApi.get('/admin/antiminus');
+        if (res.data.success) setAntiMinusSettings(res.data.settings || {});
       }
     } catch (e) {
       if (e.response?.status === 401) {
