@@ -1,0 +1,473 @@
+/* X100 Game - Mobile-First Design */
+/* Based on ezcash75.casino reference */
+
+.x100-container {
+  min-height: 100vh;
+  background: #1a1d2e;
+  padding: 16px;
+  padding-bottom: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header with Timer */
+.x100-header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.x100-timer-card {
+  background: #252a3d;
+  border-radius: 16px;
+  padding: 16px 32px;
+  text-align: center;
+  min-width: 140px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.timer-label {
+  font-size: 14px;
+  color: #9ca3af;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.timer-value {
+  font-size: 48px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.timer-progress {
+  margin-top: 12px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.timer-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  border-radius: 2px;
+  transition: width 1s linear;
+}
+
+/* History Bar */
+.x100-history {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.x100-history::-webkit-scrollbar {
+  display: none;
+}
+
+.history-badge {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Bet Selector */
+.x100-bet-selector {
+  background: #252a3d;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bet-input-wrapper {
+  display: flex;
+  align-items: center;
+  background: #1a1d2e;
+  border-radius: 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.coin-icon {
+  font-size: 20px;
+  margin-right: 8px;
+}
+
+.bet-input-wrapper input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #fbbf24;
+  font-size: 24px;
+  font-weight: 700;
+  outline: none;
+  width: 100%;
+}
+
+.bet-quick-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.bet-quick-buttons button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.bet-quick-buttons button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.bet-quick-buttons button.active {
+  background: #fbbf24;
+  color: #1a1d2e;
+  border-color: #fbbf24;
+}
+
+.bet-quick-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Multiplier Bars */
+.x100-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bar-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bar-my-bet {
+  width: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.my-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #3b82f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.my-bet-amount {
+  font-size: 11px;
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.multiplier-bar {
+  flex: 1;
+  height: 56px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.multiplier-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.multiplier-bar:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.multiplier-bar:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.multiplier-bar:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.multiplier-bar.has-bet {
+  border: 3px solid #fbbf24;
+}
+
+.multiplier-bar.winner {
+  animation: winnerPulse 0.5s ease infinite;
+  border: 3px solid #22c55e;
+  box-shadow: 0 0 30px rgba(34, 197, 94, 0.5);
+}
+
+.multiplier-bar.spinning {
+  animation: spinHighlight 0.15s ease;
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+}
+
+@keyframes winnerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+@keyframes spinHighlight {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(1.3); }
+  100% { filter: brightness(1); }
+}
+
+.bar-multiplier {
+  font-size: 24px;
+  font-weight: 800;
+  color: white;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  letter-spacing: 1px;
+}
+
+.winner-badge {
+  position: absolute;
+  right: 12px;
+  background: #22c55e;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  animation: bounceIn 0.5s ease;
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.bar-stats {
+  width: 70px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.stat-icon {
+  font-size: 14px;
+}
+
+.stat-value {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+/* My Bets Summary */
+.x100-my-bets {
+  background: #252a3d;
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.my-bets-title {
+  color: #fbbf24;
+  font-weight: 600;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.my-bets-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.my-bet-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border-left: 3px solid;
+  font-size: 14px;
+  color: white;
+}
+
+.my-bet-chip.win {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: #22c55e;
+}
+
+.my-bet-chip.lose {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  opacity: 0.7;
+}
+
+.win-amount {
+  color: #22c55e;
+  font-weight: 700;
+}
+
+/* Winners Panel */
+.x100-winners {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05));
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.winners-title {
+  color: #22c55e;
+  font-weight: 700;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.winners-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.winner-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.winner-name {
+  color: white;
+  font-weight: 500;
+}
+
+.winner-amount {
+  color: #22c55e;
+  font-weight: 700;
+}
+
+/* Footer */
+.x100-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #252a3d;
+  border-radius: 10px;
+  margin-top: auto;
+}
+
+.fair-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #22c55e;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.shield-icon {
+  font-size: 16px;
+}
+
+.round-info {
+  color: #6b7280;
+  font-size: 12px;
+  font-family: monospace;
+}
+
+/* Tablet */
+@media (min-width: 640px) {
+  .x100-container {
+    padding: 24px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  
+  .x100-timer-card {
+    padding: 20px 48px;
+  }
+  
+  .timer-value {
+    font-size: 56px;
+  }
+  
+  .multiplier-bar {
+    height: 64px;
+  }
+  
+  .bar-multiplier {
+    font-size: 28px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .x100-container {
+    max-width: 700px;
+  }
+  
+  .multiplier-bar {
+    height: 72px;
+  }
+  
+  .bar-multiplier {
+    font-size: 32px;
+  }
+  
+  .bar-section {
+    gap: 16px;
+  }
+  
+  .bar-my-bet {
+    width: 80px;
+  }
+  
+  .bar-stats {
+    width: 90px;
+  }
+}
