@@ -41,8 +41,7 @@
   background: #0f1118;
   border-radius: 16px;
   overflow: hidden;
-  aspect-ratio: 3/2;
-  max-height: 350px;
+  min-height: 280px;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
