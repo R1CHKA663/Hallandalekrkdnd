@@ -1,0 +1,562 @@
+/* Crash Game - Mobile-First Design */
+/* Based on luckyduck.bz reference */
+
+.crash-container {
+  min-height: 100vh;
+  background: #1a1d2e;
+  padding: 16px;
+  padding-bottom: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* History Bar */
+.crash-history {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.crash-history::-webkit-scrollbar {
+  display: none;
+}
+
+.history-item {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Game Area */
+.crash-game-area {
+  position: relative;
+  background: #0f1118;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 3/2;
+  max-height: 350px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.crash-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Overlay */
+.crash-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.overlay-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Countdown Circle */
+.countdown-circle {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+
+.countdown-circle svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.countdown-circle circle {
+  transition: stroke-dasharray 1s linear;
+}
+
+.countdown-number {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 40px;
+  font-weight: 800;
+  color: #22c55e;
+}
+
+.phase-label {
+  font-size: 16px;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* Waiting Spinner */
+.waiting-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(251, 191, 36, 0.2);
+  border-top-color: #fbbf24;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Multiplier Display */
+.multiplier-display {
+  font-size: 64px;
+  font-weight: 900;
+  color: #22c55e;
+  text-shadow: 0 0 40px rgba(34, 197, 94, 0.5);
+  transition: all 0.1s ease;
+  line-height: 1;
+}
+
+.multiplier-display.crashed {
+  color: #ef4444;
+  text-shadow: 0 0 40px rgba(239, 68, 68, 0.5);
+  animation: shake 0.5s ease;
+}
+
+.crashed-label {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ef4444;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(8px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Controls Panel */
+.crash-controls {
+  background: #252a3d;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-group label {
+  font-size: 13px;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.bet-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.bet-adjust {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  background: transparent;
+  color: #fbbf24;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.bet-adjust:hover:not(:disabled) {
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.bet-adjust:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bet-input {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: #1a1d2e;
+  border-radius: 10px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.currency-icon {
+  font-size: 20px;
+  margin-right: 8px;
+}
+
+.bet-input input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #fbbf24;
+  font-size: 24px;
+  font-weight: 700;
+  padding: 12px 0;
+  outline: none;
+  width: 100%;
+}
+
+/* Auto Cashout */
+.auto-cashout-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toggle-btn {
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: rgba(255, 255, 255, 0.1);
+  color: #9ca3af;
+}
+
+.toggle-btn.active {
+  background: #22c55e;
+  color: white;
+}
+
+.toggle-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.auto-input {
+  display: flex;
+  align-items: center;
+  background: #1a1d2e;
+  border-radius: 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.auto-input input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  outline: none;
+}
+
+.auto-input span {
+  color: #6b7280;
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+/* My Bet Status */
+.my-bet-status {
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bet-info, .cashout-info, .potential-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.bet-info span:first-child,
+.cashout-info span:first-child,
+.potential-info span:first-child {
+  color: #9ca3af;
+}
+
+.bet-value {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.cashout-info.win .win-value {
+  color: #22c55e;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.cashout-info.lose .lose-value {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.potential-value {
+  color: #22c55e;
+  font-weight: 600;
+}
+
+/* Action Button */
+.action-btn {
+  width: 100%;
+  padding: 18px;
+  border-radius: 12px;
+  border: none;
+  font-size: 18px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.action-btn.bet {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+}
+
+.action-btn.bet:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.5);
+}
+
+.action-btn.cashout {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: #1a1d2e;
+  box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+  animation: pulseCashout 1s ease infinite;
+}
+
+@keyframes pulseCashout {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+.action-btn.cashout:hover:not(:disabled) {
+  animation: none;
+  transform: translateY(-2px);
+}
+
+.action-btn.disabled {
+  background: rgba(107, 114, 128, 0.3);
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.action-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Players Panel */
+.crash-players {
+  background: #252a3d;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.players-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 14px;
+  font-weight: 600;
+  color: #9ca3af;
+}
+
+.players-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.player-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.2s;
+}
+
+.player-item:last-child {
+  border-bottom: none;
+}
+
+.player-item.cashed {
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.player-item.lost {
+  opacity: 0.5;
+}
+
+.player-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.player-name {
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.player-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-bet {
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.player-win {
+  color: #22c55e;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.player-lost {
+  color: #ef4444;
+  font-size: 16px;
+}
+
+/* Footer */
+.crash-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #252a3d;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.fair-info {
+  color: #22c55e;
+  font-weight: 500;
+}
+
+.seed-info {
+  color: #6b7280;
+  font-family: monospace;
+  font-size: 11px;
+}
+
+/* Tablet */
+@media (min-width: 640px) {
+  .crash-container {
+    padding: 24px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  
+  .crash-game-area {
+    max-height: 400px;
+  }
+  
+  .multiplier-display {
+    font-size: 80px;
+  }
+  
+  .countdown-circle {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .countdown-number {
+    font-size: 48px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .crash-container {
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 20px;
+  }
+  
+  .crash-history {
+    grid-column: 1 / -1;
+  }
+  
+  .crash-game-area {
+    grid-column: 1;
+    grid-row: 2;
+    max-height: 450px;
+    aspect-ratio: auto;
+  }
+  
+  .crash-controls {
+    grid-column: 2;
+    grid-row: 2 / 4;
+  }
+  
+  .crash-players {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  
+  .crash-footer {
+    grid-column: 1 / -1;
+  }
+  
+  .multiplier-display {
+    font-size: 96px;
+  }
+}
