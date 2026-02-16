@@ -7,7 +7,7 @@ from datetime import datetime
 import time
 
 class EasyMoneyTester:
-    def __init__(self, base_url="https://admin-panel-rework.preview.emergentagent.com"):
+    def __init__(self, base_url="https://mobile-game-ui-1.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.admin_token = None
